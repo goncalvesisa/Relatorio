@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Relatório de Inadimplência</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      background-color: #f5f5f5;
+    }
+    h1, h2 {
+      color: #333;
+      text-align: center;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 15px;
+      background-color: #f08bba;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #f78bd3;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #f181bf;
+      color: white;
+    }
+    tfoot {
+      background-color: #eee;
+      font-weight: bold;
+    }
+    .resumo {
+      margin-top: 20px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 5px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Relatório de Inadimplência </h1>
+
+  <h2>Adicionar Novo Cliente</h2>
+  <form id="formCliente">
+    <label>Nome do Cliente:</label>
+    <input type="text" id="nome" required />
+
+    <label>Data de Vencimento:</label>
+    <input type="date" id="vencimento" required />
+
+    <label>Valor (R$):</label>
+    <input type="number" id="valor" min="0" step="0.01" required />
+
+    <label>Dias em Atraso:</label>
+    <input type="number" id="atraso" min="0" required />
+
+    <label>Status:</label>
+    <select id="status">
+      <option value="Em cobrança">Em cobrança</option>
+      <option value="Sem contato">Sem contato</option>
+      <option value="Negociação">Negociação</option>
+      <option value="Encaminhado ao jurídico">Encaminhado ao jurídico</option>
+    </select>
+
+    <button type="submit">Adicionar Cliente</button>
+  </form>
+
+  <table id="tabela">
+    <thead>
+      <tr>
+        <th>Cliente</th>
+        <th>Vencimento</th>
+        <th>Valor (R$)</th>
+        <th>Dias em Atraso</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="dados"></tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2">Totais</td>
+        <td id="totalValor">0</td>
+        <td colspan="2" id="totalClientes"></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="resumo">
+    <h3>Resumo Geral</h3>
+    <p><strong>Total de clientes inadimplentes:</strong> <span id="qtdClientes"></span></p>
+    <p><strong>Valor total em aberto:</strong> R$ <span id="valorTotal"></span></p>
+    <p><strong>Índice de inadimplência:</strong> <span id="percentual"></span>%</p>
+    <button onclick="window.print()">🖨️ Imprimir Relatório</button>
+  </div>
+
+  <script>
+    const clientes = [
+    //   { nome: "João Silva", vencimento: "2025-10-10", valor: 1200, atraso: 25, status: "Em cobrança" },
+    //   { nome: "Maria Lima", vencimento: "2025-09-15", valor: 980, atraso: 51, status: "Sem contato" },
+    //   { nome: "Empresa XYZ", vencimento: "2025-09-30", valor: 3500, atraso: 36, status: "Negociação" }
+    ];
+
+    const tabela = document.getElementById("dados");
+    const totalValor = document.getElementById("totalValor");
+    const totalClientes = document.getElementById("totalClientes");
+    const qtdClientes = document.getElementById("qtdClientes");
+    const valorTotal = document.getElementById("valorTotal");
+    const percentual = document.getElementById("percentual");
+
+    function atualizarTabela() {
+      tabela.innerHTML = "";
+      let total = 0;
+
+      clientes.forEach(c => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${c.nome}</td>
+          <td>${new Date(c.vencimento).toLocaleDateString("pt-BR")}</td>
+          <td>${c.valor.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</td>
+          <td>${c.atraso}</td>
+          <td>${c.status}</td>
+        `;
+        tabela.appendChild(tr);
+        total += c.valor;
+      });
+
+      totalValor.innerText = total.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+      totalClientes.innerText = `${clientes.length} clientes`;
+      qtdClientes.innerText = clientes.length;
+      valorTotal.innerText = total.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+
+      const totalFaturado = 24000; // valor total faturado no mês
+      percentual.innerText = ((total / totalFaturado) * 100).toFixed(2);
+    }
+
+    document.getElementById("formCliente").addEventListener("submit", e => {
+      e.preventDefault();
+      const novo = {
+        nome: document.getElementById("nome").value,
+        vencimento: document.getElementById("vencimento").value,
+        valor: parseFloat(document.getElementById("valor").value),
+        atraso: parseInt(document.getElementById("atraso").value),
+        status: document.getElementById("status").value
+      };
+      clientes.push(novo);
+      atualizarTabela();
+      e.target.reset(); // limpa o formulário
+    });
+
+    atualizarTabela(); // inicializa a tabela
+  </script>
+
+</body>
+</html>
